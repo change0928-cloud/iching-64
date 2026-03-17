@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>易經六十四卦</title>
+  <meta name="description" content="探索古老智慧，解讀卦象奧秘">
+  <meta name="theme-color" content="#8B2500">
+  <link rel="manifest" href="./manifest.json">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap');
+    
+    body {
+      font-family: 'Noto Serif TC', serif;
+      background-color: #FFF8E1;
+    }
+    
+    .header-bg {
+      background: linear-gradient(135deg, #8B2500 0%, #A52A2A 100%);
+    }
+    
+    .tab-active {
+      background-color: #FFF8E1;
+      border: 2px solid #8B2500;
+      color: #8B2500;
+    }
+    
+    .tab-inactive {
+      background-color: transparent;
+      border: 2px solid transparent;
+      color: #666;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #FF8C00 0%, #FF6B00 100%);
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #FF6B00 0%, #FF4500 100%);
+    }
+    
+    .card-shadow {
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    
+    .pill-tag {
+      background: linear-gradient(135deg, #FF8C00 0%, #FF6B00 100%);
+    }
+    
+    .bagua-card {
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .bagua-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+    }
+    
+    .hexagram-grid-item {
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .hexagram-grid-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .modal-overlay {
+      background-color: rgba(0, 0, 0, 0.6);
+    }
+    
+    .info-block {
+      border-left: 4px solid #8B2500;
+    }
+    
+    .search-toggle-active {
+      background-color: #8B2500;
+      color: white;
+    }
+    
+    .search-toggle-inactive {
+      background-color: white;
+      color: #8B2500;
+      border: 1px solid #8B2500;
+    }
+    
+    .gua-symbol-large {
+      font-size: 4rem;
+      line-height: 1;
+    }
+    
+    @media (max-width: 640px) {
+      .gua-symbol-large {
+        font-size: 3rem;
+      }
+    }
+    
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #FFF8E1;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #8B2500;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <header class="header-bg text-white py-6 px-4">
+    <div class="max-w-6xl mx-auto text-center">
+      <h1 class="text-3xl md:text-4xl font-bold mb-2">易經六十四卦</h1>
+      <p class="text-lg opacity-90">探索古老智慧，解讀卦象奧秘</p>
+    </div>
+  </header>
+
+  <nav class="bg-[#FFF8E1] border-b border-[#8B2500]/20">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="flex justify-center space-x-4 py-4">
+        <button id="tab-combine" onclick="switchTab('combine')" class="tab-active px-6 py-3 rounded-lg font-semibold text-lg flex items-center gap-2 transition-all">
+          <span>🔀</span>
+          <span>組合查詢</span>
+        </button>
+        <button id="tab-list" onclick="switchTab('list')" class="tab-inactive px-6 py-3 rounded-lg font-semibold text-lg flex items-center gap-2 transition-all">
+          <span>☷</span>
+          <span>六十四卦</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    <section id="page-combine" class="space-y-6">
+      <div class="bg-white rounded-xl p-6 card-shadow">
+        <h2 class="text-xl font-bold text-[#8B2500] mb-4 flex items-center gap-2">
+          <span>⚡</span>
+          <span>上下卦組合查詢</span>
+        </h2>
+        <p class="text-gray-600 mb-4">選擇上卦與下卦，組合出對應的六十四卦象</p>
+        
+        <div class="bg-[#FFF8E1] rounded-lg p-4 mb-6">
+          <h3 class="text-sm font-semibold text-[#8B2500] mb-3">八卦參考</h3>
+          <div class="grid grid-cols-4 md:grid-cols-8 gap-3">
+            <div class="bagua-card bg-white rounded-lg p-3 text-center border border-[#8B2500]/20">
+              <div class="text-2xl mb-1">☰</div>
+              <div class="text-sm font-semibold text-[#8B2500]">乾</div>
+              <div class="text-xs text-gray-500">天</div>
+            </div>
+            <div class="bagua-card bg-white rounded-lg p-3 text-center border border-[#8B2500]/20">
+              <div class="text-2xl mb-1">☱</div>
+              <div class="text-sm font-semibold text-[#8B2500]">兌</div>
+              <div class="text-xs text-gray-500">澤</div>
+            </div>
+            <div class="bagua-card bg-white rounded-lg p-3 text-center border border-[#8B2500]/20">
+              <div class="text-2xl mb-1">☲</div>
+              <div class="text-sm font-semibold text-[#8B2500]">離</div>
+              <div class="text-xs text-gray-500">火</div>
+            </div>
+            <div class="bagua-card bg-white rounded-lg p-3 text-center border border-[#8B2500]/20">
+              <div class="text-2xl mb-1">☳</div>
+              <div class="text-sm font-semibold text-[#8B2500]">震</div>
+              <div class="text-xs text-gray-500">雷</div>
+            </div>
+            <div class="bagua-card bg-white rounded-lg p-3 text-center border border-[#8B2500]/20">
+              <div class="text-2xl mb-1">☴</div>
+              <div class="text-sm font-semibold text-[#8B2500]">巽</div>
+              <div class="text-xs text-gray-500">風</div>
+            </div>
+            <div class="bagua-card bg-white rounded-lg p-3 text-center border border-[#8B2500]/20">
+              <div class="text-2xl mb-1">☵</div>
+              <div class="text-sm font-semibold text-[#8B2500]">坎</div>
+              <div class="text-xs text-gray-500">水</div>
+            </div>
+            <div class="bagua-card bg-white rounded-lg p-3 text-center border border-[#8B2500]/20">
+              <div class="text-2xl mb-1">☶</div>
+              <div class="text-sm font-semibold text-[#8B2500]">艮</div>
+              <div class="text-xs text-gray-500">山</div>
+            </div>
+            <div class="bagua-card bg-white rounded-lg p-3 text-center border border-[#8B2500]/20">
+              <div class="text-2xl mb-1">☷</div>
+              <div class="text-sm font-semibold text-[#8B2500]">坤</div>
+              <div class="text-xs text-gray-500">地</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4 mb-6">
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">上卦（外卦）</label>
+            <select id="upper-select" class="w-full px-4 py-3 border-2 border-[#8B2500]/30 rounded-lg focus:border-[#8B2500] focus:outline-none bg-white">
+              <option value="">請選擇上卦</option>
+              <option value="乾">乾（天）☰</option>
+              <option value="兌">兌（澤）☱</option>
+              <option value="離">離（火）☲</option>
+              <option value="震">震（雷）☳</option>
+              <option value="巽">巽（風）☴</option>
+              <option value="坎">坎（水）☵</option>
+              <option value="艮">艮（山）☶</option>
+              <option value="坤">坤（地）☷</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">下卦（內卦）</label>
+            <select id="lower-select" class="w-full px-4 py-3 border-2 border-[#8B2500]/30 rounded-lg focus:border-[#8B2500] focus:outline-none bg-white">
+              <option value="">請選擇下卦</option>
+              <option value="乾">乾（天）☰</option>
+              <option value="兌">兌（澤）☱</option>
+              <option value="離">離（火）☲</option>
+              <option value="震">震（雷）☳</option>
+              <option value="巽">巽（風）☴</option>
+              <option value="坎">坎（水）☵</option>
+              <option value="艮">艮（山）☶</option>
+              <option value="坤">坤（地）☷</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <button onclick="searchCombination()" class="btn-primary text-white px-8 py-3 rounded-lg font-semibold text-lg flex items-center gap-2 mx-auto hover:shadow-lg transition-all">
+            <span>→</span>
+            <span>組合查詢</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="combine-result" class="hidden"></div>
+    </section>
+
+    <section id="page-list" class="hidden space-y-6">
+      <div class="bg-white rounded-xl p-6 card-shadow">
+        <h2 class="text-xl font-bold text-[#8B2500] mb-4 flex items-center gap-2">
+          <span>☷</span>
+          <span>六十四卦查詢</span>
+        </h2>
+        <p class="text-gray-600 mb-4">查詢所有六十四卦的詳細資訊</p>
+
+        <div class="flex flex-wrap gap-2 mb-4">
+          <button id="search-by-id" onclick="setSearchMode('id')" class="search-toggle-active px-4 py-2 rounded-lg font-semibold text-sm transition-all">
+            按編號
+          </button>
+          <button id="search-by-name" onclick="setSearchMode('name')" class="search-toggle-inactive px-4 py-2 rounded-lg font-semibold text-sm transition-all">
+            按卦名
+          </button>
+        </div>
+
+        <div class="flex gap-2 mb-6">
+          <input id="search-input" type="text" placeholder="請輸入卦象編號（1-64）" 
+            class="flex-1 px-4 py-3 border-2 border-[#8B2500]/30 rounded-lg focus:border-[#8B2500] focus:outline-none">
+          <button onclick="performSearch()" class="btn-primary text-white px-6 py-3 rounded-lg font-semibold hover:shadow-lg transition-all">
+            <span>🔍</span>
+          </button>
+          <button onclick="showAllHexagrams()" class="bg-white border-2 border-[#8B2500] text-[#8B2500] px-4 py-3 rounded-lg font-semibold hover:bg-[#8B2500] hover:text-white transition-all">
+            全部
+          </button>
+        </div>
+
+        <h3 id="list-title" class="text-lg font-semibold text-[#8B2500] mb-4">六十四卦一覽（共 64 卦）</h3>
+        <div id="hexagrams-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0" onclick="closeModal()"></div>
+    <div class="absolute inset-4 md:inset-10 bg-white rounded-xl overflow-hidden flex flex-col">
+      <div class="bg-[#8B2500] text-white px-6 py-4 flex justify-between items-center">
+        <h3 class="text-xl font-bold">卦象詳情</h3>
+        <button onclick="closeModal()" class="text-2xl hover:opacity-70 transition-opacity">&times;</button>
+      </div>
+      <div id="modal-content" class="flex-1 overflow-y-auto p-6"></div>
+    </div>
+  </div>
+
+  <script>
+    const hexagramsData = [
+      {id:1,name:"乾",upper:"乾",lower:"乾",symbol:"䷀",xiang:"天 天",de:"健 健",ci:"乾卦：元，亨，利，貞。",meaning:"天道之成。思考、分析、判斷、決策。腦部運作功能。"},
+      {id:2,name:"坤",upper:"坤",lower:"坤",symbol:"䷁",xiang:"地 地",de:"順 順",ci:"坤卦：元，亨，利牝馬之貞。君子有攸往，先迷後得，主利，西南得朋，東北喪朋，安貞吉。",meaning:"地道之成。執行、實踐、安穩。威儀有則。身體腹部運作功能。"},
+      {id:3,name:"屯",upper:"坎",lower:"震",symbol:"䷂",xiang:"水 雷",de:"陷 動",ci:"屯卦：元、亨、利、貞、勿用有攸往，利建侯。",meaning:"始生之難、創始之難。建立地盤（平台），建立團隊。先規劃、評估、量化後，在建立組織。"},
+      {id:4,name:"蒙",upper:"艮",lower:"坎",symbol:"䷃",xiang:"山 水",de:"止 陷",ci:"蒙卦：亨，匪我求童蒙，童蒙求我。初噬告，再三瀆，瀆則不告，利貞。",meaning:"主動求知識，博學，審問，慎思，明辨，篤行。活到老、學到老。師者，學生者皆有良好的態度，互相成就彼此。"},
+      {id:5,name:"需",upper:"坎",lower:"乾",symbol:"䷄",xiang:"水 天",de:"陷 健",ci:"需卦：有孚，光亨貞吉，利涉大川。",meaning:"平常生活，耐心等待。心中保持通達，心中之光永不息滅。修練心性。"},
+      {id:6,name:"訟",upper:"乾",lower:"坎",symbol:"䷅",xiang:"天 水",de:"健 陷",ci:"訟卦：有孚，窒、惕。中吉，終凶。利見大人，不利涉大川。",meaning:"小心謹慎，保持心中之光。看清內在衝突，再看外在的衝突。要有說服自己、自我化解衝突的能力。"},
+      {id:7,name:"師",upper:"坤",lower:"坎",symbol:"䷆",xiang:"地 水",de:"順 陷",ci:"師卦：貞，丈人吉，无咎。",meaning:"了解局勢，了解人性，了解心性，順勢而為之，具備心理戰術之能力。良好的記律，有聚眾的能力。"},
+      {id:8,name:"比",upper:"坎",lower:"坤",symbol:"䷇",xiang:"水 地",de:"陷 順",ci:"比卦：吉，原筮，元永貞，无咎。不寧方來，後夫凶。",meaning:"正能量的親比。來者不拒、去者不留。王者之格局。"},
+      {id:9,name:"小畜",upper:"巽",lower:"乾",symbol:"䷈",xiang:"風 天",de:"入 健",ci:"小畜卦：亨。密雲不雨，自我西郊。",meaning:"心細綿密，嚴謹不露痕跡。夢想、理想自我實現需要先蓄養人、事、物的過程。"},
+      {id:10,name:"履",upper:"乾",lower:"兌",symbol:"䷉",xiang:"天 澤",de:"健 悅",ci:"履卦：履虎尾，不咥人，亨。",meaning:"實踐夢想、理想，謹慎小心行之。凡事反求諸己諸。"},
+      {id:11,name:"泰",upper:"坤",lower:"乾",symbol:"䷊",xiang:"地 天",de:"順 健",ci:"泰卦：小往大來，吉，亨。",meaning:"春夏順境的局勢。順遂之時，勿懈怠。超前部署。"},
+      {id:12,name:"否",upper:"乾",lower:"坤",symbol:"䷋",xiang:"天 地",de:"健 順",ci:"否卦：否之匪人，不利君子貞，大往小來。",meaning:"秋冬之逆境。再創生機，無往不利。"},
+      {id:13,name:"同人",upper:"乾",lower:"離",symbol:"䷌",xiang:"天 火",de:"健 麗",ci:"同人卦：同人于野，亨。利涉大川，利君子貞。",meaning:"基礎的人際關係，基礎收入。萬事、萬物由自身認同開始。一人所得之財，無非局限於既有之數，無法期待超越已知的界線。"},
+      {id:14,name:"大有",upper:"離",lower:"乾",symbol:"䷍",xiang:"火 天",de:"麗 健",ci:"大有卦：元亨。",meaning:"放大視野，格局。經濟的發展，來自於核心的力量。"},
+      {id:15,name:"謙",upper:"坤",lower:"艮",symbol:"䷎",xiang:"地 山",de:"順 止",ci:"謙卦：亨，君子有終。",meaning:"有始有終，累積實力。建立同頻率的人、事、物。"},
+      {id:16,name:"豫",upper:"震",lower:"坤",symbol:"䷏",xiang:"雷 地",de:"動 順",ci:"豫卦：利建侯、行師。",meaning:"帶領團隊建立地盤。當先行預備周全。"},
+      {id:17,name:"隨",upper:"兌",lower:"震",symbol:"䷐",xiang:"澤 雷",de:"悅 動",ci:"隨卦：元、亨、利、貞，无咎。",meaning:"隨時調整，修正周圍的人、事、物。隨時而變，義重焉。"},
+      {id:18,name:"蠱",upper:"艮",lower:"巽",symbol:"䷑",xiang:"山 風",de:"止 入",ci:"蠱卦：元亨，利涉大川，先甲三日，後甲三日。",meaning:"持續更新，與時俱進。更新再更新。"},
+      {id:19,name:"臨",upper:"坤",lower:"兌",symbol:"䷒",xiang:"地 澤",de:"順 悅",ci:"臨卦：元、亨、利、貞，至于八月有凶。",meaning:"語言教化，順勢而言之。接受、面對人、事、物的問題，不宜拖延。"},
+      {id:20,name:"觀",upper:"巽",lower:"坤",symbol:"䷓",xiang:"風 地",de:"入 順",ci:"觀卦：盥（ㄍㄨㄢˋ）而不薦，有孚顒（ㄩㄥˊ）若。",meaning:"諦觀，靜觀，寧靜致遠。客觀能見實相，培養觀察能力。"},
+      {id:21,name:"噬嗑",upper:"離",lower:"震",symbol:"䷔",xiang:"火 雷",de:"麗 動",ci:"噬嗑卦：亨，利用獄。",meaning:"參透人、事、時、地、物的本質與原貌。培養敏銳之辨識與判斷能力。小心謹慎，而為之。"},
+      {id:22,name:"賁",upper:"艮",lower:"離",symbol:"䷕",xiang:"山 火",de:"止 麗",ci:"賁卦：亨，小利有攸往。",meaning:"食衣住行育樂，政治，信仰之裝飾。人文化成之素養及精緻包裝。"},
+      {id:23,name:"剝",upper:"艮",lower:"坤",symbol:"䷖",xiang:"山 地",de:"止 順",ci:"剝卦：不利有攸往。",meaning:"僅存一息，安定養息。破釜沉舟。"},
+      {id:24,name:"復",upper:"坤",lower:"震",symbol:"䷗",xiang:"地 雷",de:"順 動",ci:"復卦：亨，出入无疾，朋來无咎。反復其道，七日來復，利有攸往。",meaning:"萬象復興。順勢而動，測試臨界值。時間到自然成就。"},
+      {id:25,name:"无妄",upper:"乾",lower:"震",symbol:"䷘",xiang:"天 雷",de:"健 動",ci:"无妄卦：元、亨、利、貞，其匪正有眚，不利有攸往。",meaning:"覺知思維。行動，方向，目的，沒有誤會。創意、創新、創業、創富。"},
+      {id:26,name:"大畜",upper:"艮",lower:"乾",symbol:"䷙",xiang:"山 天",de:"止 健",ci:"大畜卦：利貞，不家食，吉，利涉大川。",meaning:"培養大人才，必定經歷的過程。成為領導者之前，必須願意被領導。向外擴展，鍛鍊與提升自身實力。"},
+      {id:27,name:"頤",upper:"艮",lower:"震",symbol:"䷚",xiang:"山 雷",de:"止 動",ci:"頤卦：貞吉，觀頤，自求口實。",meaning:"自觀，自知所養；外觀，觀其所相，知其所養。自食其力，自食其果，自作自受。"},
+      {id:28,name:"大過",upper:"兌",lower:"巽",symbol:"䷛",xiang:"澤 風",de:"悅 入",ci:"大過卦：棟橈，利有攸往，亨。",meaning:"主要核心已經偏離。大大疏通。要適宜，不多也不少。人、事、物，自然的通道。"},
+      {id:29,name:"坎",upper:"坎",lower:"坎",symbol:"䷜",xiang:"水 水",de:"陷 陷",ci:"坎卦：習坎，有孚，維心亨，行有尚。",meaning:"生命學習者，生命體驗者。心不緊、也不鬆。繫住本心，不被外境所陷。越來越好。心境如水，內心即能通暢自在。"},
+      {id:30,name:"離",upper:"離",lower:"離",symbol:"䷝",xiang:"火 火",de:"麗 麗",ci:"離卦：利貞，亨，畜牝牛，吉。",meaning:"用智慧、用心眼，看見大千世界。安住本心，降伏其心，真相自然顯現之。活出自己的光。"},
+      {id:31,name:"咸",upper:"兌",lower:"艮",symbol:"䷞",xiang:"澤 山",de:"悅 止",ci:"咸卦：亨、利貞，取女吉。",meaning:"感性，感應，感通。無心之感，能感通萬物。"},
+      {id:32,name:"恆",upper:"震",lower:"巽",symbol:"䷟",xiang:"雷 風",de:"動 入",ci:"恆卦：亨،无咎。利貞，利有攸往。",meaning:"理性，實際،平衡،發展。人、事、物有成長،才能能恆長。"},
+      {id:33,name:"遯",upper:"乾",lower:"艮",symbol:"䷠",xiang:"天 山",de:"健 止",ci:"遯卦：亨،小،利貞。",meaning:"動力在前،慾望在後。以退為進。以讓為先。"},
+      {id:34,name:"大壯",upper:"震",lower:"乾",symbol:"䷡",xiang:"雷 天",de:"動 健",ci:"大壯卦：利貞。",meaning:"用腦،勿用壯（闖،猛،衝）。"},
+      {id:35,name:"晉",upper:"離",lower:"坤",symbol:"䷢",xiang:"火 地",de:"麗 順",ci:"晉卦：康侯،用錫馬蕃庶،晝日三接。",meaning:"倍增生產力،高效率能量。凡事反求諸己。"},
+      {id:36,name:"明夷",upper:"坤",lower:"離",symbol:"䷣",xiang:"地 火",de:"順 麗",ci:"明夷卦：利艱貞。",meaning:"自主性،自律性،自知力،自省能力،穩定情緒。"},
+      {id:37,name:"家人",upper:"巽",lower:"離",symbol:"䷤",xiang:"風 火",de:"入 麗",ci:"家人卦：利女貞。",meaning:"同心،不變心،心在家،男女正،情緒穩定。主要角色،謹言慎行之。"},
+      {id:38,name:"睽",upper:"離",lower:"兌",symbol:"䷥",xiang:"火 澤",de:"麗 悅",ci:"睽卦：小事吉。",meaning:"個性،嗜好،志向،信仰،價值觀的差異性。互相學習،各自成長。"},
+      {id:39,name:"蹇",upper:"坎",lower:"艮",symbol:"䷦",xiang:"水 山",de:"陷 止",ci:"蹇卦：利西南،不利東北。利見大人،貞吉。",meaning:"遇山則止،遇險則停。安靜水則清澈。知止能自知之明。"},
+      {id:40,name:"解",upper:"震",lower:"坎",symbol:"䷧",xiang:"雷 水",de:"動 陷",ci:"解卦：利西南،无所往،其來復吉،有攸往،夙吉。",meaning:"化解萬事、萬物先身心安頓،能見人、事、物的解決方法之核心。。"},
+      {id:41,name:"損",upper:"艮",lower:"兌",symbol:"䷨",xiang:"山 澤",de:"止 悅",ci:"損卦：有孚،元吉،无咎،可貞،利有攸往。曷之用？二簋可用亨。",meaning:"處於損的狀態،仍然保持信用،誠信،能有利於發展。有心،深層،真誠،虛心面對所有的人、事、物與存在。"},
+      {id:42,name:"益",upper:"巽",lower:"震",symbol:"䷩",xiang:"風 雷",de:"入 動",ci:"益卦：利有攸往،利涉大川。",meaning:"人、事、物增進受益،才能往前發展。增益時،要做好風險控管。"},
+      {id:43,name:"夬",upper:"兌",lower:"乾",symbol:"䷪",xiang:"澤 天",de:"悅 健",ci:"夬卦：揚于王庭،孚號有厲،告自邑。不利即戎،利有攸往。",meaning:"向外公開،決定人、事、物的認同與支持。任何的決定،皆有三種現象：1支持 2 反對 3 沒有意見。"},
+      {id:44,name:"姤",upper:"乾",lower:"巽",symbol:"䷫",xiang:"天 風",de:"健 入",ci:"姤卦：女壯،勿用取女。",meaning:"遭遇。遇見。號召。局勢強壯،先不決定،先有量後、再求質。"},
+      {id:45,name:"萃",upper:"兌",lower:"坤",symbol:"䷬",xiang:"澤 地",de:"悅 順",ci:"萃卦：亨،王假有廟،利見大人。亨،利貞،用大牲吉،利有攸往。",meaning:"人才萃聚،資源整合。精神領導،共識人才用之。"},
+      {id:46,name:"升",upper:"坤",lower:"巽",symbol:"䷭",xiang:"地 風",de:"順 入",ci:"升卦：元亨،用見大人،勿恤،南征吉。",meaning:"選才،用才،培育人才。用人不疑、疑人不用。"},
+      {id:47,name:"困",upper:"兌",lower:"坎",symbol:"䷮",xiang:"澤 水",de:"悅 陷",ci:"困卦：亨،貞،大人吉،无咎،有言不信。",meaning:"困難與成就،成正比。身困、心不困也！"},
+      {id:48,name:"井",upper:"坎",lower:"巽",symbol:"䷯",xiang:"水 風",de:"陷 入",ci:"井卦：改邑不改井،无喪无得،往來井井。汲至亦未繘井،羸其瓶،凶。",meaning:"無私付出،為人民創造福祉،自然而為之،豐功偉業自然成。井然有序為之。"},
+      {id:49,name:"革",upper:"兌",lower:"離",symbol:"䷰",xiang:"澤 火",de:"悅 麗",ci:"革卦：巳日乃孚،元亨利貞،悔亡。",meaning:"革故鼎新。人、事、物改革،時機已近،堅定於心،改革由心而發起。"},
+      {id:50,name:"鼎",upper:"離",lower:"巽",symbol:"䷱",xiang:"火 風",de:"麗 入",ci:"鼎卦：元吉亨。",meaning:"將鼎內的食物（人事物،系統）完全倒盡،清除乾淨،再重新調出適合人、事、物的新口味。重新定位。"},
+      {id:51,name:"震",upper:"震",lower:"震",symbol:"䷲",xiang:"雷 雷",de:"動 動",ci:"震卦：亨。震來虩虩،笑言啞啞。震驚百里،不喪匕鬯。",meaning:"自覺、覺他،起心動念،處變不驚。萬事、萬物的動也،起也！覺醒！"},
+      {id:52,name:"艮",upper:"艮",lower:"艮",symbol:"䷳",xiang:"山 山",de:"止 止",ci:"艮卦：艮其背،不獲其身؛行其庭،不見其人؛无咎。",meaning:"萬事、萬物之終،終而後始之。知止、而後有動。純化志向،專注於下一個目標。"},
+      {id:53,name:"漸",upper:"巽",lower:"艮",symbol:"䷴",xiang:"風 山",de:"入 止",ci:"漸卦：女歸吉،利貞。",meaning:"人、事、物鎖定的目標。人類一生追求的目標،不變、穩定則有利。"},
+      {id:54,name:"歸妹",upper:"震",lower:"兌",symbol:"䷵",xiang:"雷 澤",de:"動 悅",ci:"歸妹卦：征凶،无攸利。",meaning:"長期經營،不急於一時衝動而為之。順勢而為之。若是設定的人事物之目標有誤،即能獲利了結،而再次調整目標。"},
+      {id:55,name:"豐",upper:"震",lower:"離",symbol:"䷶",xiang:"雷 火",de:"動 麗",ci:"豐卦：亨、王假之،勿憂،宜日中。",meaning:"清楚追求豐盛的目標與方向。建立王者的思維與態度。勿患得患失。目標清楚明朗。"},
+      {id:56,name:"旅",upper:"離",lower:"艮",symbol:"䷷",xiang:"火 山",de:"麗 止",ci:"旅卦：小亨،旅،貞吉。",meaning:"動態的穩定。先調整內在的頻率後،再調整外在人、事、物的頻率一致性。"},
+      {id:57,name:"巽",upper:"巽",lower:"巽",symbol:"䷸",xiang:"風 風",de:"入 入",ci:"巽卦：小亨،利有攸往،利見大人。",meaning:"雙向訊息交流與傳遞。重複行事。萬事、萬物成就的第一性原理。"},
+      {id:58,name:"兌",upper:"兌",lower:"兌",symbol:"䷹",xiang:"澤 澤",de:"悅 悅",ci:"兌卦：亨、利、貞。",meaning:"口語、肢體語言的力量。語言不是改變現象،而是改變思維與認知。萬事、萬物的兌現。"},
+      {id:59,name:"渙",upper:"巽",lower:"坎",symbol:"䷺",xiang:"風 水",de:"入 陷",ci:"渙卦：亨،王假有廟،利涉大川،利貞。",meaning:"人、事、時、地、物渙散的狀態،聚集之。精神的領導。（帝王術）"},
+      {id:60,name:"節",upper:"坎",lower:"兌",symbol:"䷻",xiang:"水 澤",de:"陷 悅",ci:"節卦：亨،苦節不可貞。",meaning:"與時俱進،適度調整制度。人、事、物要有適宜的制度。訂定制度是為了發展،制度要有彈性،不可被制度所捆綁而不自知。"},
+      {id:61,name:"中孚",upper:"巽",lower:"兌",symbol:"䷼",xiang:"風 澤",de:"入 悅",ci:"中孚卦：豚魚吉،利涉大川،利貞。",meaning:"願力越大،成就越大。信、願、行。心中是什麼？宇宙就回應什麼？"},
+      {id:62,name:"小過",upper:"震",lower:"艮",symbol:"䷽",xiang:"雷 山",de:"動 止",ci:"小過卦：亨،利貞،可小事،不可大事。飛鳥遺之音،不宜上宜下،大吉。",meaning:"接地氣،人、事、時、地、物皆適宜。全然、做好每一個當下。"},
+      {id:63,name:"既濟",upper:"坎",lower:"離",symbol:"䷾",xiang:"水 火",de:"陷 麗",ci:"既濟卦：亨、小،利貞،初吉終亂。",meaning:"階段性的成功。不可鬆懈،要有危機意識。守成為主要。"},
+      {id:64,name:"未濟",upper:"離",lower:"坎",symbol:"䷿",xiang:"火 水",de:"麗 陷",ci:"未濟卦：亨،小狐汔濟،濡其尾،征凶،无攸利。",meaning:"下一個階段،每個階段都是新的開始،新的領域، 新的學習。人生如渡河،方向、目標、明確而為之。"}
+    ];
+
+    const baguaMap = {
+      '乾': { name: '天', symbol: '☰', de: '健' },
+      '兌': { name: '澤', symbol: '☱', de: '悅' },
+      '離': { name: '火', symbol: '☲', de: '麗' },
+      '震': { name: '雷', symbol: '☳', de: '動' },
+      '巽': { name: '風', symbol: '☴', de: '入' },
+      '坎': { name: '水', symbol: '☵', de: '陷' },
+      '艮': { name: '山', symbol: '☶', de: '止' },
+      '坤': { name: '地', symbol: '☷', de: '順' }
+    };
+
+    let currentTab = 'combine';
+    let searchMode = 'id';
+
+    function switchTab(tab) {
+      currentTab = tab;
+      const combineBtn = document.getElementById('tab-combine');
+      const listBtn = document.getElementById('tab-list');
+      const combinePage = document.getElementById('page-combine');
+      const listPage = document.getElementById('page-list');
+      
+      if (tab === 'combine') {
+        combineBtn.className = 'tab-active px-6 py-3 rounded-lg font-semibold text-lg flex items-center gap-2 transition-all';
+        listBtn.className = 'tab-inactive px-6 py-3 rounded-lg font-semibold text-lg flex items-center gap-2 transition-all';
+        combinePage.classList.remove('hidden');
+        listPage.classList.add('hidden');
+      } else {
+        combineBtn.className = 'tab-inactive px-6 py-3 rounded-lg font-semibold text-lg flex items-center gap-2 transition-all';
+        listBtn.className = 'tab-active px-6 py-3 rounded-lg font-semibold text-lg flex items-center gap-2 transition-all';
+        combinePage.classList.add('hidden');
+        listPage.classList.remove('hidden');
+        showAllHexagrams();
+      }
+    }
+
+    function searchCombination() {
+      const upper = document.getElementById('upper-select').value;
+      const lower = document.getElementById('lower-select').value;
+      
+      if (!upper || !lower) {
+        alert('請選擇上卦和下卦');
+        return;
+      }
+      
+      const result = hexagramsData.find(h => h.upper === upper && h.lower === lower);
+      const resultDiv = document.getElementById('combine-result');
+      
+      if (result) {
+        resultDiv.innerHTML = generateResultCard(result);
+        resultDiv.classList.remove('hidden');
+      } else {
+        resultDiv.innerHTML = '<div class="bg-red-50 text-red-600 p-4 rounded-lg text-center">找不到對應的卦象</div>';
+        resultDiv.classList.remove('hidden');
+      }
+    }
+
+    function generateResultCard(hexagram) {
+      return `
+        <div class="bg-white rounded-xl p-6 card-shadow border-2 border-[#8B2500]/20">
+          <div class="text-center mb-6">
+            <div class="gua-symbol-large mb-4">${hexagram.symbol}</div>
+            <h3 class="text-2xl font-bold text-[#8B2500]">第${hexagram.id}卦：${hexagram.name}卦</h3>
+            <div class="flex justify-center gap-3 mt-3">
+              <span class="pill-tag text-white px-4 py-1 rounded-full text-sm font-semibold">
+                上卦：${hexagram.upper}（${baguaMap[hexagram.upper].name}）
+              </span>
+              <span class="pill-tag text-white px-4 py-1 rounded-full text-sm font-semibold">
+                下卦：${hexagram.lower}（${baguaMap[hexagram.lower].name}）
+              </span>
+            </div>
+          </div>
+          
+          <div class="space-y-4">
+            <div class="info-block bg-gray-50 p-4 rounded-lg pl-5">
+              <h4 class="font-bold text-[#8B2500] mb-1">卦象</h4>
+              <p class="text-gray-700">${hexagram.xiang}</p>
+            </div>
+            
+            <div class="info-block bg-gray-50 p-4 rounded-lg pl-5">
+              <h4 class="font-bold text-[#8B2500] mb-1">卦德</h4>
+              <p class="text-gray-700">${hexagram.de}</p>
+            </div>
+            
+            <div class="info-block bg-gray-50 p-4 rounded-lg pl-5">
+              <h4 class="font-bold text-[#8B2500] mb-1">卦詞</h4>
+              <p class="text-gray-700">${hexagram.ci}</p>
+            </div>
+            
+            <div class="info-block bg-[#FFF8E1] p-4 rounded-lg pl-5">
+              <h4 class="font-bold text-[#8B2500] mb-1">概義</h4>
+              <p class="text-gray-700">${hexagram.meaning}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setSearchMode(mode) {
+      searchMode = mode;
+      const idBtn = document.getElementById('search-by-id');
+      const nameBtn = document.getElementById('search-by-name');
+      const input = document.getElementById('search-input');
+      
+      if (mode === 'id') {
+        idBtn.className = 'search-toggle-active px-4 py-2 rounded-lg font-semibold text-sm transition-all';
+        nameBtn.className = 'search-toggle-inactive px-4 py-2 rounded-lg font-semibold text-sm transition-all';
+        input.placeholder = '請輸入卦象編號（1-64）';
+      } else {
+        idBtn.className = 'search-toggle-inactive px-4 py-2 rounded-lg font-semibold text-sm transition-all';
+        nameBtn.className = 'search-toggle-active px-4 py-2 rounded-lg font-semibold text-sm transition-all';
+        input.placeholder = '請輸入卦名（如：乾、坤、屯...）';
+      }
+    }
+
+    function performSearch() {
+      const input = document.getElementById('search-input').value.trim();
+      
+      if (!input) {
+        showAllHexagrams();
+        return;
+      }
+      
+      let results = [];
+      
+      if (searchMode === 'id') {
+        const id = parseInt(input);
+        if (!isNaN(id) && id >= 1 && id <= 64) {
+          results = hexagramsData.filter(h => h.id === id);
+        }
+      } else {
+        results = hexagramsData.filter(h => h.name.includes(input));
+      }
+      
+      renderHexagramGrid(results);
+      document.getElementById('list-title').textContent = `搜尋結果（共 ${results.length} 卦）`;
+    }
+
+    function showAllHexagrams() {
+      renderHexagramGrid(hexagramsData);
+      document.getElementById('list-title').textContent = '六十四卦一覽（共 64 卦）';
+      document.getElementById('search-input').value = '';
+    }
+
+    function renderHexagramGrid(hexagrams) {
+      const grid = document.getElementById('hexagrams-grid');
+      
+      if (hexagrams.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center text-gray-500 py-8">找不到符合的卦象</div>';
+        return;
+      }
+      
+      grid.innerHTML = hexagrams.map(h => `
+        <div onclick="showDetail(${h.id})" class="hexagram-grid-item bg-white rounded-lg p-4 border border-[#8B2500]/20 cursor-pointer text-center">
+          <div class="text-4xl mb-2">${h.symbol}</div>
+          <div class="font-semibold text-[#8B2500]">${h.id}. ${h.name}卦</div>
+          <div class="text-xs text-gray-500 mt-1">${h.upper}上${h.lower}下</div>
+        </div>
+      `).join('');
+    }
+
+    function showDetail(id) {
+      const hexagram = hexagramsData.find(h => h.id === id);
+      if (!hexagram) return;
+      
+      const modal = document.getElementById('detail-modal');
+      const content = document.getElementById('modal-content');
+      
+      content.innerHTML = generateResultCard(hexagram);
+      
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('Service Worker registered'))
+          .catch(err => console.log('Service Worker registration failed'));
+      }
+      showAllHexagrams();
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+  </script>
+</body>
+</html>
